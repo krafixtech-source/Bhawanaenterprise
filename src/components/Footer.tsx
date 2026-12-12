@@ -6,7 +6,12 @@ import { submitLead } from '../services/leadService'
 export const Footer: React.FC = () => {
   const [email, setEmail] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [logoSrc, setLogoSrc] = useState('/logo-light.png')
+  const [logoSrc, setLogoSrc] = useState(() => {
+    if (typeof document !== 'undefined' && !document.documentElement.classList.contains('light-mode')) {
+      return '/logo-light.png'
+    }
+    return '/logo.png'
+  })
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -70,8 +75,8 @@ export const Footer: React.FC = () => {
             
             {/* Newsletter Subscription */}
             <div className="max-w-md">
-              <h4 className="text-xs uppercase tracking-[3px] text-luxury-gold font-bold mb-3">Newsletter</h4>
-              <p className="text-gray-400 text-xs mb-4">Subscribe for exclusive off-market listings, project updates, and market insights.</p>
+              <h4 className="capitalize font-bold text-luxury-gold mb-3">Newsletter</h4>
+              <p className="text-gray-400 mb-4">Subscribe for exclusive off-market listings, project updates, and market insights.</p>
               <form onSubmit={handleSubscribe} className="relative flex items-center">
                 <input
                   type="email"
@@ -79,13 +84,12 @@ export const Footer: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full bg-white/5 border border-white/10 rounded-full px-5 py-3 pr-12 text-sm text-white focus:outline-none focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold transition-colors duration-300 font-sans"
+                  className="w-full bg-white/5 border border-white/10 rounded-full px-5 py-3 pr-12 text-white focus:outline-none focus:border-luxury-gold focus:ring-1 focus:ring-luxury-gold transition-colors duration-300 font-sans"
                 />
                 <button
                   type="submit"
                   disabled={isSubmitting}
                   className="absolute right-2 bg-luxury-gold hover:bg-white text-black hover:text-black w-8 h-8 rounded-full flex items-center justify-center transition-colors duration-300 disabled:opacity-50"
-                  data-cursor="SUBSCRIBE"
                 >
                   {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <ArrowRight size={14} />}
                 </button>
@@ -95,17 +99,17 @@ export const Footer: React.FC = () => {
 
           {/* Quick Links Column */}
           <div className="lg:col-span-2 lg:col-start-7 flex flex-col gap-4">
-            <h4 className="text-xs uppercase tracking-[3px] text-gray-400 font-bold mb-2">Quick Links</h4>
-            <Link to="/" onClick={handleLinkClick} className="text-gray-400 hover:text-luxury-gold transition-colors text-sm">Home</Link>
-            <Link to="/about.html" onClick={handleLinkClick} className="text-gray-400 hover:text-luxury-gold transition-colors text-sm">Our Story</Link>
-            <Link to="/gallery.html" onClick={handleLinkClick} className="text-gray-400 hover:text-luxury-gold transition-colors text-sm">Gallery</Link>
-            <Link to="/contact.html" onClick={handleLinkClick} className="text-gray-400 hover:text-luxury-gold transition-colors text-sm">Contact</Link>
-            <Link to="/career.html" onClick={handleLinkClick} className="text-gray-400 hover:text-luxury-gold transition-colors text-sm">Careers</Link>
+            <h4 className="capitalize font-bold text-gray-400 mb-2">Quick Links</h4>
+            <Link to="/" onClick={handleLinkClick} className="text-gray-400 hover:text-luxury-gold transition-colors capitalize">Home</Link>
+            <Link to="/about.html" onClick={handleLinkClick} className="text-gray-400 hover:text-luxury-gold transition-colors capitalize">Our Story</Link>
+            <Link to="/gallery.html" onClick={handleLinkClick} className="text-gray-400 hover:text-luxury-gold transition-colors capitalize">Gallery</Link>
+            <Link to="/contact.html" onClick={handleLinkClick} className="text-gray-400 hover:text-luxury-gold transition-colors capitalize">Contact</Link>
+            <Link to="/career.html" onClick={handleLinkClick} className="text-gray-400 hover:text-luxury-gold transition-colors capitalize">Careers</Link>
           </div>
 
           {/* Services Column */}
           <div className="lg:col-span-3 lg:col-start-9 flex flex-col gap-3">
-            <h4 className="text-xs uppercase tracking-[3px] text-gray-400 font-bold mb-2">Our Services</h4>
+            <h4 className="capitalize font-bold text-gray-400 mb-2">Our Services</h4>
             <Link to="/sell.html" onClick={handleLinkClick} className="text-gray-400 hover:text-white transition-colors text-xs">• Property Sell</Link>
             <Link to="/rent.html" onClick={handleLinkClick} className="text-gray-400 hover:text-white transition-colors text-xs">• Property Rent & Lease</Link>
             <Link to="/purchase.html" onClick={handleLinkClick} className="text-gray-400 hover:text-white transition-colors text-xs">• Property Purchase</Link>

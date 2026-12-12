@@ -5,7 +5,12 @@ import { Menu, X, ChevronDown, Calendar } from 'lucide-react'
 export const Navigation: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false)
   const [servicesOpen, setServicesOpen] = useState(false)
-  const [logoSrc, setLogoSrc] = useState('/logo-light.png')
+  const [logoSrc, setLogoSrc] = useState(() => {
+    if (typeof document !== 'undefined' && !document.documentElement.classList.contains('light-mode')) {
+      return '/logo-light.png'
+    }
+    return '/logo.png'
+  })
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -46,7 +51,7 @@ export const Navigation: React.FC = () => {
       <header className="fixed top-0 left-0 w-full z-[100] px-6 md:px-12 py-6 flex items-center justify-between pointer-events-none">
         {/* Left: Floating Capsule menu links (hidden on mobile) */}
         <div className="flex-1 flex justify-start pointer-events-none">
-          <div className="hidden xl:flex pointer-events-auto bg-black/35 border border-white/10 px-6 py-2.5 rounded-full backdrop-blur-md items-center gap-6 text-[10px] uppercase tracking-[2px] font-bold text-brand-light">
+          <div className="hidden xl:flex pointer-events-auto bg-black/35 border border-white/10 px-6 py-2.5 rounded-full backdrop-blur-md items-center gap-6 capitalize font-bold text-brand-light">
             <Link to="/" className="hover:text-brand-bronze transition-colors">Home</Link>
             <Link to="/about.html" className="hover:text-brand-bronze transition-colors">Our Story</Link>
             <Link to="/contact.html" className="hover:text-brand-bronze transition-colors">Contact</Link>
@@ -74,17 +79,15 @@ export const Navigation: React.FC = () => {
         <div className="flex-1 flex justify-end items-center gap-3 pointer-events-none">
           <Link
             to="/contact.html"
-            className="bg-black/35 hover:bg-brand-light hover:text-brand-dark border border-white/10 px-5 py-2.5 rounded-full text-[10px] uppercase tracking-[2px] font-bold text-brand-light transition-all duration-300 backdrop-blur-md flex items-center gap-2 pointer-events-auto"
-            data-cursor="BOOK"
+            className="bg-black/35 hover:bg-brand-light hover:text-brand-dark border border-white/10 px-5 py-2.5 rounded-full capitalize font-bold text-brand-light transition-all duration-300 backdrop-blur-md flex items-center gap-2 pointer-events-auto"
           >
-            <Calendar size={12} className="text-brand-bronze" />
-            <span className="hidden sm:inline">Book a Viewing</span>
+            <Calendar size={14} className="text-brand-bronze" />
+            <span className="hidden sm:inline">Book A Viewing</span>
           </Link>
           
           <button
             onClick={() => setIsOpen(true)}
             className="bg-brand-white text-brand-dark hover:bg-brand-bronze hover:text-brand-light p-2.5 rounded-full transition-colors duration-300 shadow-lg flex items-center justify-center pointer-events-auto"
-            data-cursor="MENU"
           >
             <Menu size={14} />
           </button>
@@ -114,8 +117,7 @@ export const Navigation: React.FC = () => {
             </Link>
             <button
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-2 text-brand-stone hover:text-brand-light transition-colors font-sans text-xs tracking-widest uppercase cursor-none"
-              data-cursor="CLOSE"
+              className="flex items-center gap-2 text-brand-stone hover:text-brand-light transition-colors font-sans text-xs tracking-widest uppercase"
             >
               <X size={16} className="text-brand-bronze" />
               <span>Close</span>
@@ -140,8 +142,7 @@ export const Navigation: React.FC = () => {
                     <div key={idx} className="w-full">
                       <button
                         onClick={() => setServicesOpen(!servicesOpen)}
-                        className="group flex items-baseline text-left font-serif text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-brand-white hover:text-brand-bronze transition-all duration-300 transform hover:translate-x-3 cursor-none"
-                        data-cursor="SELECT"
+                        className="group flex items-baseline text-left font-serif text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-brand-white hover:text-brand-bronze transition-all duration-300 transform hover:translate-x-3"
                       >
                         <span className="font-mono text-xs md:text-sm text-brand-bronze/70 mr-4 tracking-widest group-hover:text-brand-light transition-colors">{num} //</span>
                         Services
@@ -162,8 +163,7 @@ export const Navigation: React.FC = () => {
                               <button
                                 key={sIdx}
                                 onClick={() => handleLinkClick(service.path)}
-                                className="text-sm text-brand-stone hover:text-brand-light hover:translate-x-1 transition-all text-left py-1 cursor-none"
-                                data-cursor="OPEN"
+                                className="text-sm text-brand-stone hover:text-brand-light hover:translate-x-1 transition-all text-left py-1"
                               >
                                 • {service.name}
                               </button>
@@ -179,8 +179,7 @@ export const Navigation: React.FC = () => {
                   <button
                     key={idx}
                     onClick={() => handleLinkClick(link.path!)}
-                    className="group flex items-baseline text-left font-serif text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-brand-white hover:text-brand-bronze transition-all duration-300 transform hover:translate-x-3 cursor-none"
-                    data-cursor="SELECT"
+                    className="group flex items-baseline text-left font-serif text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-brand-white hover:text-brand-bronze transition-all duration-300 transform hover:translate-x-3"
                   >
                     <span className="font-mono text-xs md:text-sm text-brand-bronze/70 mr-4 tracking-widest group-hover:text-brand-light transition-colors">{num} //</span>
                     {link.name}
@@ -207,10 +206,10 @@ export const Navigation: React.FC = () => {
                   <span className="w-1.5 h-1.5 rounded-full bg-brand-bronze animate-pulse"></span>
                   Direct Contact
                 </h4>
-                <a href="tel:+917599912345" className="block text-brand-white hover:text-brand-bronze text-2xl font-serif mb-2 transition-colors cursor-none" data-cursor="CALL">
+                <a href="tel:+917599912345" className="block text-brand-white hover:text-brand-bronze text-2xl font-serif mb-2 transition-colors">
                   +91 75999 12345
                 </a>
-                <a href="mailto:sales@bhawanaenterprises.com" className="block text-brand-stone hover:text-brand-light text-sm transition-colors cursor-none" data-cursor="MAIL">
+                <a href="mailto:sales@bhawanaenterprises.com" className="block text-brand-stone hover:text-brand-light text-sm transition-colors">
                   sales@bhawanaenterprises.com
                 </a>
               </div>

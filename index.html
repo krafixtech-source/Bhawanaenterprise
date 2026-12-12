@@ -1,7 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="light-mode">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.remove('light-mode');
+          } else {
+            document.documentElement.classList.add('light-mode');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300&display=swap" rel="stylesheet" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="256x256" href="/favicon.png" />
     <link rel="shortcut icon" href="/favicon.ico" />
@@ -10,7 +25,7 @@
     <meta name="keywords" content="Real Estate Jaipur, Bhawana Enterprises, Realty Chamber, Jaipur Plots, Luxury Villas Jaipur, Commercial Land Jaipur, Industrial land Rajasthan" />
     <title>Bhawana Enterprises | Premium Real Estate Consultancy & Private Deals, Jaipur</title>
   </head>
-  <body class="bg-[#0a0b0d]">
+  <body class="bg-brand-dark text-brand-light">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

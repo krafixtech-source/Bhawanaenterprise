@@ -1,26 +1,29 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700&display=swap');
 @import "tailwindcss";
 
 :root {
   --bg-primary: #101110;
   --bg-secondary: #171917;
-  --text-primary: #F1EEE7;
-  --text-muted: #C8C2B7;
+  --text-primary: #F4F1EA;
+  --text-muted: #B4AEA4;
   --text-white: #FFFFFF;
+  --brand-bronze: #C89D66;
 }
 
 :root.light-mode {
-  --bg-primary: #F1EEE7;
+  --bg-primary: #F8F6F0;
   --bg-secondary: #FFFFFF;
-  --text-primary: #101110;
-  --text-muted: #57534E;
-  --text-white: #101110;
+  --text-primary: #18181B;
+  --text-muted: #4B5563;
+  --text-white: #18181B;
+  --brand-bronze: #8D5B18;
 }
 
 @theme {
-  --font-serif: "Playfair Display", serif;
-  --font-sans: "Plus Jakarta Sans", sans-serif;
-  --font-display: "Bebas Neue", sans-serif;
+  --font-serif: "Roboto", sans-serif;
+  --font-sans: "Roboto", sans-serif;
+  --font-display: "Roboto", sans-serif;
+  --font-mono: "Roboto", monospace;
   
   /* Brand Visual DNA Colors - Mapped to CSS variables for global Day/Night theme toggling */
   --color-brand-dark: var(--bg-primary);
@@ -28,9 +31,98 @@
   --color-brand-light: var(--text-primary);
   --color-brand-stone: var(--text-muted);
   --color-brand-white: var(--text-white);
-  --color-brand-bronze: #B18A57;
+  --color-brand-bronze: var(--brand-bronze);
   
+  --color-luxury-gold: var(--brand-bronze);
   --color-luxury-dark: var(--bg-primary);
+}
+
+/* ==========================================================================
+   GLOBAL TYPOGRAPHY RULES:
+   1. Clean single Roboto font everywhere.
+   2. Font weights: Elegant 300 base with clear, high-contrast readability.
+   3. All website text strictly in Capitalize format.
+   4. Proportional, balanced heading and body typography sizes across sections.
+   ========================================================================== */
+
+*, *::before, *::after, html, body {
+  font-family: 'Roboto', sans-serif !important;
+  text-transform: capitalize !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Base font-weight across elements (sleek, elegant 300) */
+html, body, p, span, div, a, li, label, input, textarea, select {
+  font-weight: 300;
+}
+
+/* Balanced, proportional section heading typography */
+h1 {
+  font-size: clamp(1.85rem, 3.5vw, 2.5rem);
+  line-height: 1.2;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: clamp(1.4rem, 2.6vw, 1.95rem);
+  line-height: 1.25;
+  font-weight: 300;
+}
+
+h3 {
+  font-size: clamp(1.15rem, 1.8vw, 1.35rem);
+  line-height: 1.3;
+  font-weight: 300;
+}
+
+h4 {
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.35;
+  font-weight: 300;
+}
+
+h5, h6 {
+  font-size: 0.95rem;
+  line-height: 1.4;
+  font-weight: 300;
+}
+
+p {
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+/* Hero display title keep dramatic architectural scale */
+.hero-display-title {
+  font-size: clamp(2.5rem, 7vw, 5.5rem) !important;
+  line-height: 1 !important;
+  font-weight: 300 !important;
+}
+
+/* Inline strong and bold retain parent container size without jumping */
+strong, b {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+/* Ensure buttons retain clean, comfortable padding and proportions */
+button {
+  font-family: 'Roboto', sans-serif !important;
+  text-transform: capitalize !important;
+}
+
+/* Preserve case exceptions for emails and phone numbers */
+a[href^="mailto:"], a[href^="tel:"], input[type="email"], input[type="tel"] {
+  text-transform: none !important;
+}
+
+/* Enforce Capitalize on placeholders */
+input::placeholder,
+textarea::placeholder {
+  text-transform: capitalize !important;
+  font-weight: 300 !important;
 }
 
 /* Custom Scrollbar */
@@ -47,7 +139,7 @@
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #B18A57;
+  background: var(--brand-bronze);
 }
 
 /* Global Styles */
@@ -63,38 +155,17 @@ html, body {
               color 800ms cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-/* Custom Trailing Cursor */
-.custom-cursor {
-  width: 28px;
-  height: 28px;
-  border: 1px solid rgba(241, 238, 231, 0.5);
-  border-radius: 50%;
-  position: fixed;
-  left: 0;
-  top: 0;
-  transform: translate3d(-100px, -100px, 0);
-  pointer-events: none;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  will-change: transform, width, height, background-color;
-  margin: -14px 0 0 -14px;
+/* Ensure standard native browser cursor across entire website */
+*, *::before, *::after, html, body {
+  cursor: auto;
 }
 
-.custom-cursor-dot {
-  width: 4px;
-  height: 4px;
-  background-color: #F1EEE7;
-  border-radius: 50%;
-  position: fixed;
-  left: 0;
-  top: 0;
-  transform: translate3d(-100px, -100px, 0);
-  pointer-events: none;
-  z-index: 9999;
-  will-change: transform, width, height;
-  margin: -2px 0 0 -2px;
+a, button, [role="button"], input[type="button"], input[type="submit"], select, label {
+  cursor: pointer !important;
+}
+
+input[type="text"], input[type="email"], input[type="tel"], input[type="date"], textarea {
+  cursor: text !important;
 }
 
 /* Marquee Ticker Strip */
@@ -127,10 +198,6 @@ html, body {
   border: 1px solid rgba(16, 17, 16, 0.1);
 }
 
-/* Hide default cursor on interactive components */
-.interactive-hover-area {
-  cursor: none;
-}
 
 /* Smooth Transitions */
 .theme-transition {

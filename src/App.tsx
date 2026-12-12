@@ -7,7 +7,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 import { Navigation } from './components/Navigation'
 import { Footer } from './components/Footer'
-import { CustomCursor } from './components/CustomCursor'
 import { FloatingWhatsApp } from './components/FloatingWhatsApp'
 
 import { Home } from './pages/Home'
@@ -75,21 +74,18 @@ const AppContent: React.FC = () => {
     }
   }, [])
 
-  // Initialize light/dark mode theme on mount
+  // Initialize light/dark mode theme on mount (default is light mode)
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'light') {
-      document.documentElement.classList.add('light-mode');
-    } else {
+    if (savedTheme === 'dark') {
       document.documentElement.classList.remove('light-mode');
+    } else {
+      document.documentElement.classList.add('light-mode');
     }
   }, []);
 
   return (
     <div className="relative min-h-screen overflow-x-hidden selection:bg-luxury-gold selection:text-black">
-      {/* Custom Trailing Mouse Cursor */}
-      <CustomCursor />
-
       {/* Floating Header Navigation */}
       <Navigation />
 

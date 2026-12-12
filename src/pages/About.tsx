@@ -91,8 +91,8 @@ export const About: React.FC = () => {
         
         {/* Page Header */}
         <div className="mb-16 text-center">
-          <span className="text-[10px] tracking-[4px] text-brand-bronze font-bold uppercase block mb-3">WHO WE ARE</span>
-          <h1 className="text-4xl md:text-6xl font-serif leading-tight font-medium tracking-wide text-brand-white">
+          <span className="text-brand-stone font-bold capitalize block mb-3">Who We Are</span>
+          <h1 className="text-4xl md:text-6xl font-serif leading-tight font-bold tracking-wide text-brand-white capitalize">
             Our Story
           </h1>
           <p className="text-brand-stone text-sm mt-4">
@@ -112,7 +112,7 @@ export const About: React.FC = () => {
                 <img src="/heritage-jaipur.png" alt="Vintage heritage Jaipur streetscape" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-brand-dark/15" />
               </div>
-              <span className="text-[9px] uppercase tracking-widest text-brand-stone text-center font-mono">Heritage Foundations • Est. 2006</span>
+              <span className="capitalize text-brand-stone text-center font-mono">Heritage Foundations • Est. 2006</span>
             </div>
 
             {/* Central Counter Stats */}
@@ -120,11 +120,11 @@ export const About: React.FC = () => {
               <span ref={aboutCounterRef} className="block text-8xl md:text-9xl font-serif font-extrabold text-brand-bronze">
                 20
               </span>
-              <h3 className="text-xs uppercase tracking-[6px] text-brand-stone font-bold mt-4 mb-8">
-                YEARS OF CONSULTANCY EXCELLENCE
+              <h3 className="capitalize text-brand-stone font-bold mt-4 mb-8">
+                Years Of Consultancy Excellence
               </h3>
               
-              <h2 className="font-serif text-3xl md:text-4xl font-medium tracking-wide mb-6 text-brand-white">
+              <h2 className="font-serif text-3xl md:text-4xl font-bold tracking-wide mb-6 text-brand-white capitalize">
                 About Bhawana Enterprises
               </h2>
               <p className="text-sm leading-relaxed text-brand-stone max-w-lg mx-auto">
@@ -299,7 +299,6 @@ export const About: React.FC = () => {
           <Link
             to="/contact.html"
             className="inline-flex items-center gap-3 bg-brand-white text-brand-dark hover:bg-brand-bronze hover:text-brand-light px-8 py-3.5 rounded-full transition-all duration-300 font-sans text-xs tracking-widest uppercase font-bold"
-            data-cursor="CONTACT"
           >
             Connect with our Consultants
           </Link>

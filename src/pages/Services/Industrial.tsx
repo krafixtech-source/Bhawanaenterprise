@@ -96,7 +96,7 @@ export const Industrial: React.FC = () => {
                 className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent p-6 flex flex-col justify-end">
-                <span className="text-[9px] uppercase tracking-widest text-brand-bronze font-mono font-bold">Logistics Hub</span>
+                <span className="text-[9px] uppercase tracking-widest text-amber-400 font-mono font-bold">Logistics Hub</span>
                 <span className="text-lg font-serif font-bold text-white">Rajasthan Industrial Logistics Park</span>
               </div>
             </div>

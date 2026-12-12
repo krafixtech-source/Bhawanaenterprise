@@ -8,7 +8,15 @@ import { FloorPlan } from '../components/FloorPlan'
 gsap.registerPlugin(ScrollTrigger)
 
 export const Home: React.FC = () => {
-  const [darkMode, setDarkMode] = useState(true)
+  const [darkMode, setDarkMode] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme === 'dark') return true;
+      if (savedTheme === 'light') return false;
+      return !document.documentElement.classList.contains('light-mode');
+    }
+    return false;
+  })
   
   useEffect(() => {
     const isLight = document.documentElement.classList.contains('light-mode');
@@ -27,7 +35,6 @@ export const Home: React.FC = () => {
   };
 
 
-  const [hoveredService, setHoveredService] = useState<number | null>(null)
   const [currentHouseIndex, setCurrentHouseIndex] = useState(0)
 
 
@@ -74,7 +81,6 @@ export const Home: React.FC = () => {
   const heroFgRef = useRef<HTMLDivElement>(null)
   const heroTitleRef = useRef<HTMLDivElement>(null)
   const heroUiRef = useRef<HTMLDivElement>(null)
-  const serviceCursorImgRef = useRef<HTMLDivElement>(null)
 
   // Section Refs for GSAP ScrollTriggers
   const heroContainerRef = useRef<HTMLDivElement>(null)
@@ -108,18 +114,11 @@ export const Home: React.FC = () => {
       if (heroUiRef.current) {
         heroUiRef.current.style.transform = `translate3d(${nx * 10}px, ${ny * 10}px, 0)`
       }
-
-
-
-      // Section 07 Services follow cursor
-      if (serviceCursorImgRef.current && hoveredService !== null) {
-        serviceCursorImgRef.current.style.transform = `translate3d(${e.clientX - 100}px, ${e.clientY - 120}px, 0)`
-      }
     }
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true })
     return () => window.removeEventListener('mousemove', handleMouseMove)
-  }, [hoveredService])
+  }, [])
 
   // 2. GSAP ScrollTrigger Timelines
   useEffect(() => {
@@ -290,8 +289,8 @@ export const Home: React.FC = () => {
             ref={heroTitleRef} 
             className="absolute top-[12vh] w-full flex justify-center pointer-events-none select-none z-20 will-change-transform"
           >
-            <h1 className="text-brand-white text-center font-display text-[9.5vw] md:text-[9.5vw] leading-none font-extrabold uppercase tracking-[-0.03em] select-none opacity-95">
-              Your Home awaits
+            <h1 className="hero-display-title text-brand-white text-center font-bold text-[8.5vw] md:text-[8.5vw] leading-none capitalize tracking-normal select-none opacity-95">
+              Your Home Awaits
             </h1>
           </div>
 
@@ -337,7 +336,6 @@ export const Home: React.FC = () => {
                   onClick={() => handleThemeToggle(true)}
                   className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${darkMode ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
                   title="Night Mode"
-                  data-cursor="TOGGLE"
                 >
                   <Moon size={14} />
                 </button>
@@ -345,7 +343,6 @@ export const Home: React.FC = () => {
                   onClick={() => handleThemeToggle(false)}
                   className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${!darkMode ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
                   title="Day Mode"
-                  data-cursor="TOGGLE"
                 >
                   <Sun size={14} />
                 </button>
@@ -410,7 +407,6 @@ export const Home: React.FC = () => {
                     onClick={handlePrevHouse}
                     className={`w-12 h-12 rounded-full border flex items-center justify-center transition-all text-sm ${darkMode ? 'border-white/10 text-white hover:bg-white hover:text-black hover:border-white' : 'border-black/10 text-black hover:bg-black hover:text-[#F1EEE7] hover:border-black'}`}
                     title="Previous House Type"
-                    data-cursor="PREV"
                   >
                     ‹
                   </button>
@@ -418,7 +414,6 @@ export const Home: React.FC = () => {
                     onClick={handleNextHouse}
                     className={`w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all text-sm font-bold ${darkMode ? 'border-[#0a84ff] text-[#0a84ff] hover:bg-[#0a84ff] hover:text-[#F1EEE7]' : 'border-[#0066cc] text-[#0066cc] hover:bg-[#0066cc] hover:text-[#F1EEE7]'}`}
                     title="Next House Type"
-                    data-cursor="NEXT"
                   >
                     ›
                   </button>
@@ -466,40 +461,21 @@ export const Home: React.FC = () => {
       {/* SECTION 06 & 07 — WHAT WE DO / INTERACTIVE SERVICES */}
       <section className="py-32 px-6 md:px-12 max-w-6xl mx-auto bg-brand-dark relative z-40">
         <div className="text-center mb-20">
-          <span className="text-[10px] tracking-[4px] text-brand-bronze font-bold uppercase block mb-3">WHAT WE DO</span>
-          <h2 className="text-3xl md:text-5xl font-serif font-medium tracking-wide">
+          <span className="text-brand-stone font-bold capitalize block mb-3">What We Do</span>
+          <h2 className="text-3xl md:text-5xl font-serif font-bold tracking-wide">
             Consultancy Categories
           </h2>
-          <p className="text-xs text-brand-stone mt-4">Hover over any category to preview our Jaipur real estate solutions.</p>
+          <p className="text-brand-stone mt-4">Hover over any category to preview our Jaipur real estate solutions.</p>
         </div>
 
         {/* Services interactive lists */}
         <div className="flex flex-col border-t border-brand-stone/10 relative">
           
-          {/* Trailing service preview image (Level 1 CSS follow) */}
-          {hoveredService !== null && (
-            <div
-              ref={serviceCursorImgRef}
-              className="fixed pointer-events-none z-[100] w-[220px] h-[150px] rounded-xl overflow-hidden border border-brand-bronze shadow-2xl transition-all duration-300 ease-out will-change-transform hidden md:block"
-              style={{
-                backgroundImage: `url(${services[hoveredService].img})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                transform: 'scale(1)',
-              }}
-            >
-              <div className="absolute inset-0 bg-brand-dark/20" />
-            </div>
-          )}
-
           {services.map((service, idx) => (
             <Link
               key={idx}
               to={service.link}
-              onMouseEnter={() => setHoveredService(idx)}
-              onMouseLeave={() => setHoveredService(null)}
-              className="group py-8 border-b border-brand-stone/10 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all duration-300 hover:pl-4 cursor-none"
-              data-cursor="OPEN"
+              className="group py-8 border-b border-brand-stone/10 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all duration-300 hover:pl-4"
             >
               <div className="flex items-center gap-6 md:gap-12">
                 <span className="font-mono text-xs text-brand-stone font-bold group-hover:text-brand-bronze transition-colors">
@@ -529,32 +505,31 @@ export const Home: React.FC = () => {
           
           {[
             {
-              action: "BUY",
-              title: "BUY PROPERTY",
+              action: "Buy",
+              title: "Buy Property",
               desc: "Acquire pre-verified plots, luxury flats, and commercial properties.",
               link: "/purchase.html",
-              img: "/hero-day.png"
+              img: "/action-buy.jpg"
             },
             {
-              action: "SELL",
-              title: "SELL PROPERTY",
+              action: "Sell",
+              title: "Sell Property",
               desc: "Maximize asset valuation through pre-qualified developer buyer pools.",
               link: "/sell.html",
-              img: "/hero-night.png"
+              img: "/action-sell.jpg"
             },
             {
-              action: "RENT",
-              title: "RENT & LEASE",
+              action: "Rent",
+              title: "Rent & Lease",
               desc: "Secure long-term commercial tenants with institutional leases.",
               link: "/rent.html",
-              img: "/transition-aerial.png"
+              img: "/action-rent.jpg"
             }
           ].map((panel, idx) => (
             <Link
               key={idx}
               to={panel.link}
               className="group relative rounded-2xl overflow-hidden aspect-[4/5] border border-brand-stone/10 flex flex-col justify-between p-8 hover:border-brand-bronze transition-all duration-300 reveal-bottom-to-top"
-              data-cursor="EXPLORE"
             >
               {/* Backing image layer */}
               <div 
@@ -565,18 +540,18 @@ export const Home: React.FC = () => {
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-70 group-hover:opacity-40 transition-opacity duration-300 pointer-events-none" />
 
               <div className="relative z-10">
-                <span className="text-[10px] tracking-[4px] font-bold text-brand-stone uppercase block mb-2">Direct Action</span>
-                <div className="h-px bg-brand-stone/20 w-16" />
+                <span className="text-[10px] tracking-[4px] font-bold text-stone-200 capitalize block mb-2">Direct Action</span>
+                <div className="h-px bg-white/30 w-16" />
               </div>
 
               <div className="relative z-10 text-left mt-auto">
-                <h3 className="font-serif text-3xl font-extrabold tracking-wide text-brand-white group-hover:text-brand-bronze transition-colors">
+                <h3 className="font-serif text-2xl sm:text-3xl font-bold tracking-wide text-white group-hover:text-amber-300 transition-colors capitalize">
                   {panel.action}
                 </h3>
-                <h4 className="text-[10px] tracking-[2px] font-bold text-brand-stone uppercase mt-2 hidden group-hover:block transition-all">
+                <h4 className="text-[10px] tracking-[2px] font-bold text-stone-300 capitalize mt-2 hidden group-hover:block transition-all">
                   {panel.title} →
                 </h4>
-                <p className="text-xs text-brand-stone leading-relaxed mt-3 max-w-xs group-hover:text-brand-light transition-colors">
+                <p className="text-xs sm:text-sm text-stone-200 leading-relaxed mt-2 max-w-xs group-hover:text-white transition-colors">
                   {panel.desc}
                 </p>
               </div>
@@ -590,15 +565,14 @@ export const Home: React.FC = () => {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16">
             <div>
-              <span className="text-[10px] tracking-[4px] text-brand-bronze font-bold uppercase block mb-3">CURATED MATRIX</span>
-              <h2 className="text-3xl md:text-5xl font-serif font-medium tracking-wide">
+              <span className="text-brand-stone font-bold capitalize block mb-3">Curated Matrix</span>
+              <h2 className="text-3xl md:text-5xl font-serif font-bold tracking-wide">
                 Featured Properties
               </h2>
             </div>
             <Link
               to="/gallery.html"
-              className="flex items-center gap-2 text-xs uppercase tracking-widest text-brand-bronze hover:text-brand-white transition-colors font-bold mt-4 md:mt-0"
-              data-cursor="GALLERY"
+              className="flex items-center gap-2 capitalize tracking-normal text-brand-bronze hover:text-brand-white transition-colors font-bold mt-4 md:mt-0"
             >
               Open Gallery <ArrowRight size={14} />
             </Link>
@@ -635,25 +609,24 @@ export const Home: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-8 flex flex-col justify-between flex-1">
+                <div className="p-6 sm:p-7 flex flex-col justify-between flex-1">
                   <div>
-                    <div className="flex justify-between items-start mb-4">
-                      <span className="text-[9px] bg-brand-bronze/10 text-brand-bronze border border-brand-bronze/25 rounded px-2.5 py-1 uppercase tracking-widest font-bold font-mono">
+                    <div className="flex justify-between items-center mb-3">
+                      <span className="text-[10px] bg-brand-bronze/15 text-brand-bronze border border-brand-bronze/30 rounded px-2.5 py-1 uppercase tracking-wider font-semibold font-mono">
                         {prop.type}
                       </span>
-                      <span className="text-xs text-brand-stone font-mono">{prop.specs}</span>
+                      <span className="text-xs text-stone-600 dark:text-brand-stone font-mono">{prop.specs}</span>
                     </div>
 
-                    <h3 className="font-serif text-2xl font-bold tracking-wide text-brand-white mb-2">{prop.name}</h3>
-                    <p className="text-xs text-brand-stone leading-relaxed mb-6 font-sans">{prop.desc}</p>
+                    <h3 className="font-serif text-xl sm:text-2xl font-bold tracking-wide text-brand-white mb-2">{prop.name}</h3>
+                    <p className="text-xs sm:text-sm text-stone-600 dark:text-brand-stone leading-relaxed mb-4 font-sans">{prop.desc}</p>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-brand-stone/10 pt-4 mt-auto">
-                    <span className="text-[9px] uppercase tracking-[2px] text-brand-stone font-mono">JAIPUR ZONE</span>
+                  <div className="flex items-center justify-between border-t border-brand-stone/15 pt-4 mt-auto">
+                    <span className="text-[10px] uppercase tracking-[2px] text-stone-500 dark:text-brand-stone font-mono">JAIPUR ZONE</span>
                     <Link
                       to={prop.link}
-                      className="flex items-center gap-1 text-xs font-bold text-brand-bronze hover:text-brand-white transition-colors"
-                      data-cursor="VIEW"
+                      className="flex items-center gap-1 text-xs font-bold text-brand-bronze hover:text-stone-900 dark:hover:text-brand-white transition-colors"
                     >
                       View Blueprint <ArrowRight size={12} />
                     </Link>
@@ -678,11 +651,11 @@ export const Home: React.FC = () => {
           
           {/* Header */}
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-[10px] tracking-[4px] text-brand-bronze font-bold uppercase block mb-3">TRUSTED NETWORK</span>
-            <h2 className="text-3xl md:text-5xl font-serif tracking-wide text-brand-white leading-tight mb-4">
+            <span className="text-brand-stone font-bold capitalize block mb-3">Trusted Network</span>
+            <h2 className="text-3xl md:text-5xl font-serif font-bold tracking-wide text-brand-white leading-tight mb-4">
               Collaborating with Rajasthan’s top developers.
             </h2>
-            <p className="text-xs md:text-sm text-brand-stone leading-relaxed font-sans">
+            <p className="text-brand-stone leading-relaxed font-sans">
               Bhawana Enterprises works directly with leading real estate developers, institutional builders, and top commercial brands across Rajasthan to deliver verified plots, luxury residences, commercial spaces, and high-yield joint ventures.
             </p>
           </div>
@@ -734,26 +707,26 @@ export const Home: React.FC = () => {
         <div className="absolute inset-0 bg-brand-dark/70 z-10" />
 
         <div className="relative z-20 flex justify-between items-start w-full">
-          <span className="text-[10px] tracking-[4px] text-brand-white uppercase font-bold">PORTFOLIO INVESTMENT</span>
-          <span className="text-xs font-mono text-brand-stone">LAND ACQUISITIONS</span>
+          <span className="text-brand-white capitalize font-bold">Portfolio Investment</span>
+          <span className="text-brand-stone capitalize font-bold">Land Acquisitions</span>
         </div>
 
         <div className="relative z-20 max-w-2xl mx-auto text-center my-auto">
-          <h2 className="font-serif text-3xl md:text-5xl font-extrabold text-brand-white mb-8 leading-tight drop-shadow-2xl">
-            THE RIGHT LAND IS MORE THAN AN ASSET.
+          <h2 className="font-serif text-3xl md:text-5xl font-bold text-brand-white mb-8 leading-tight drop-shadow-2xl capitalize">
+            The Right Land Is More Than An Asset.
           </h2>
-          <div className="flex flex-wrap justify-center gap-6 text-[10px] font-mono uppercase tracking-[3px] text-brand-stone">
-            <span>• AGRICULTURAL</span>
-            <span>• INDUSTRIAL</span>
-            <span>• COMMERCIAL</span>
-            <span>• RESIDENTIAL</span>
+          <div className="flex flex-wrap justify-center gap-6 font-mono capitalize tracking-normal text-brand-stone">
+            <span>• Agricultural</span>
+            <span>• Industrial</span>
+            <span>• Commercial</span>
+            <span>• Residential</span>
           </div>
         </div>
 
-        <div className="relative z-20 flex justify-between w-full text-xs font-mono text-brand-stone border-t border-brand-light/10 pt-4">
-          <span>LOCATION</span>
-          <span>POTENTIAL</span>
-          <span>VALUE</span>
+        <div className="relative z-20 flex justify-between w-full font-mono text-brand-stone border-t border-brand-light/10 pt-4 capitalize">
+          <span>Location</span>
+          <span>Potential</span>
+          <span>Value</span>
         </div>
       </section>
 
@@ -763,19 +736,18 @@ export const Home: React.FC = () => {
       {/* SECTION 21 — FINAL CTA */}
       <section className="py-32 px-6 md:px-12 bg-brand-dark relative z-40 text-center">
         <div className="max-w-2xl mx-auto">
-          <span className="font-serif text-4xl font-extrabold tracking-[8px] text-brand-white block mb-4">
-            BHAWANA
-            <span className="block text-xs tracking-[6px] text-brand-stone font-sans mt-2">ENTERPRISES</span>
+          <span className="font-serif text-4xl font-bold capitalize text-brand-white block mb-4">
+            Bhawana
+            <span className="block text-brand-stone font-sans mt-2 capitalize font-bold">Enterprises</span>
           </span>
-          <h3 className="font-serif text-lg text-brand-stone italic mb-8 mt-6">
+          <h3 className="font-serif text-brand-stone italic mb-8 mt-6">
             “The right deal is one message away.”
           </h3>
           <Link
             to="/contact.html"
-            className="text-xs uppercase tracking-widest text-brand-bronze hover:text-brand-white transition-colors font-bold border-b border-brand-bronze pb-1"
-            data-cursor="CONTACT"
+            className="capitalize tracking-normal text-brand-bronze hover:text-brand-white transition-colors font-bold border-b border-brand-bronze pb-1"
           >
-            CONTACT US →
+            Contact Us →
           </Link>
         </div>
       </section>

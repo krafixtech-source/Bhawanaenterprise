@@ -3,7 +3,12 @@ import { Link } from 'react-router-dom'
 import { CheckCircle2, ArrowRight } from 'lucide-react'
 
 export const ThankYou: React.FC = () => {
-  const [isLight, setIsLight] = useState(false)
+  const [isLight, setIsLight] = useState(() => {
+    if (typeof document !== 'undefined') {
+      return document.documentElement.classList.contains('light-mode')
+    }
+    return true
+  })
 
   useEffect(() => {
     const checkTheme = () => {
@@ -50,7 +55,6 @@ export const ThankYou: React.FC = () => {
               ? 'bg-stone-900 text-white hover:bg-amber-800 hover:text-white'
               : 'bg-white text-stone-950 hover:bg-brand-bronze hover:text-white'
           }`}
-          data-cursor="HOME"
         >
           <span>Return to Homepage</span>
           <ArrowRight size={14} />

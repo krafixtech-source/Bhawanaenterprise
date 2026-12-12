@@ -1,7 +1,12 @@
 import React, { useState, useEffect } from 'react'
 
 export const FloatingWhatsApp: React.FC = () => {
-  const [isLight, setIsLight] = useState(false)
+  const [isLight, setIsLight] = useState(() => {
+    if (typeof document !== 'undefined') {
+      return document.documentElement.classList.contains('light-mode')
+    }
+    return true
+  })
   const [isHovered, setIsHovered] = useState(false)
 
   useEffect(() => {
@@ -52,7 +57,6 @@ export const FloatingWhatsApp: React.FC = () => {
             ? 'bg-[#25D366] text-white shadow-lg hover:bg-[#20ba59]'
             : 'bg-[#075E54] text-white shadow-md hover:bg-[#097266] border border-emerald-600/30'
         }`}
-        data-cursor="CHAT"
         aria-label="Contact us on WhatsApp"
       >
         {/* WhatsApp Official SVG Logo Icon */}

@@ -51,8 +51,8 @@ export const Contact: React.FC = () => {
         
         {/* Page Header */}
         <div className="mb-16 text-center">
-          <span className="text-[10px] tracking-[4px] text-brand-bronze font-bold uppercase block mb-3">GET IN TOUCH</span>
-          <h1 className="text-4xl md:text-6xl font-serif leading-tight font-medium tracking-wide text-brand-white">
+          <span className="text-brand-stone font-bold capitalize block mb-3">Get In Touch</span>
+          <h1 className="text-4xl md:text-6xl font-serif leading-tight font-bold tracking-wide text-brand-white capitalize">
             Contact Us
           </h1>
           <p className="text-brand-stone text-sm mt-4">
@@ -122,72 +122,71 @@ export const Contact: React.FC = () => {
               <h3 className="font-serif text-2xl font-bold mb-2 text-brand-white font-serif">Schedule a Consultation</h3>
               <p className="text-xs text-brand-stone mb-8">Please detail your property type, budget, and location preference. Our registry advisors will prepare relevant listings prior to call.</p>
               
-              <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-brand-stone mb-1.5 font-bold">Your Name</label>
+                  <label className="block text-[10px] uppercase tracking-wider text-stone-600 dark:text-brand-stone mb-1.5 font-bold">Your Name</label>
                   <input
                     type="text"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full bg-brand-dark/50 border border-brand-stone/10 rounded-xl px-4 py-3 text-xs text-brand-light focus:outline-none focus:border-brand-bronze"
+                    className="w-full bg-stone-50 dark:bg-brand-dark/50 border border-stone-200 dark:border-brand-stone/10 rounded-xl px-4 py-3 text-xs text-stone-900 dark:text-brand-light focus:outline-none focus:border-brand-bronze"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-brand-stone mb-1.5 font-bold">Phone Number</label>
+                  <label className="block text-[10px] uppercase tracking-wider text-stone-600 dark:text-brand-stone mb-1.5 font-bold">Phone Number</label>
                   <input
                     type="tel"
                     required
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full bg-brand-dark/50 border border-brand-stone/10 rounded-xl px-4 py-3 text-xs text-brand-light focus:outline-none focus:border-brand-bronze"
+                    className="w-full bg-stone-50 dark:bg-brand-dark/50 border border-stone-200 dark:border-brand-stone/10 rounded-xl px-4 py-3 text-xs text-stone-900 dark:text-brand-light focus:outline-none focus:border-brand-bronze"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[10px] uppercase tracking-wider text-brand-stone mb-1.5 font-bold">Email Address</label>
+                  <label className="block text-[10px] uppercase tracking-wider text-stone-600 dark:text-brand-stone mb-1.5 font-bold">Email Address</label>
                   <input
                     type="email"
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full bg-brand-dark/50 border border-brand-stone/10 rounded-xl px-4 py-3 text-xs text-brand-light focus:outline-none focus:border-brand-bronze"
+                    className="w-full bg-stone-50 dark:bg-brand-dark/50 border border-stone-200 dark:border-brand-stone/10 rounded-xl px-4 py-3 text-xs text-stone-900 dark:text-brand-light focus:outline-none focus:border-brand-bronze"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[10px] uppercase tracking-wider text-brand-stone mb-1.5 font-bold">Consultation Subject</label>
+                  <label className="block text-[10px] uppercase tracking-wider text-stone-600 dark:text-brand-stone mb-1.5 font-bold">Consultation Subject</label>
                   <select
                     value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full bg-brand-dark/50 border border-brand-stone/10 rounded-xl px-4 py-3 text-xs text-brand-light focus:outline-none focus:border-brand-bronze"
+                    className="w-full bg-stone-50 dark:bg-brand-dark/50 border border-stone-200 dark:border-brand-stone/10 rounded-xl px-4 py-3 text-xs text-stone-900 dark:text-brand-light focus:outline-none focus:border-brand-bronze"
                   >
-                    <option value="Consultation Request" className="bg-brand-dark text-brand-light">General Consultation Request</option>
-                    <option value="Buy Property" className="bg-brand-dark text-brand-light">Purchase / Acquisition Deal</option>
-                    <option value="Sell Property" className="bg-brand-dark text-brand-light">Sell / Valuation Listing</option>
-                    <option value="Joint Venture" className="bg-brand-dark text-brand-light">Joint Venture Proposal</option>
-                    <option value="Rent Lease" className="bg-brand-dark text-brand-light">Rental or Lease Arrangement</option>
+                    <option value="Consultation Request" className="bg-brand-charcoal text-stone-900 dark:text-brand-light">General Consultation Request</option>
+                    <option value="Buy Property" className="bg-brand-charcoal text-stone-900 dark:text-brand-light">Purchase / Acquisition Deal</option>
+                    <option value="Sell Property" className="bg-brand-charcoal text-stone-900 dark:text-brand-light">Sell / Valuation Listing</option>
+                    <option value="Joint Venture" className="bg-brand-charcoal text-stone-900 dark:text-brand-light">Joint Venture Proposal</option>
+                    <option value="Rent Lease" className="bg-brand-charcoal text-stone-900 dark:text-brand-light">Rental or Lease Arrangement</option>
                   </select>
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[10px] uppercase tracking-wider text-brand-stone mb-1.5 font-bold">Message Details</label>
+                  <label className="block text-[10px] uppercase tracking-wider text-stone-600 dark:text-brand-stone mb-1.5 font-bold">Message Details</label>
                   <textarea
                     rows={5}
                     required
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     placeholder="Specify property type (Plot, Flat, Villa, Industrial), target budget, and specific location..."
-                    className="w-full bg-brand-dark/50 border border-brand-stone/10 rounded-xl px-4 py-3 text-xs text-brand-light focus:outline-none focus:border-brand-bronze resize-none"
+                    className="w-full bg-stone-50 dark:bg-brand-dark/50 border border-stone-200 dark:border-brand-stone/10 rounded-xl px-4 py-3 text-xs text-stone-900 dark:text-brand-light focus:outline-none focus:border-brand-bronze resize-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="sm:col-span-2 w-full bg-brand-white text-brand-dark hover:bg-brand-bronze hover:text-brand-light py-3.5 rounded-xl transition-all duration-300 font-sans text-xs tracking-widest uppercase font-bold flex items-center justify-center gap-2 cursor-none disabled:opacity-50"
-                  data-cursor="SUBMIT"
+                  className="sm:col-span-2 w-full bg-brand-bronze hover:bg-amber-700 text-white py-3.5 rounded-xl transition-all duration-300 font-sans text-xs tracking-widest uppercase font-bold flex items-center justify-center gap-2 disabled:opacity-50 shadow-md"
                 >
                   {isSubmitting ? <Loader2 size={14} className="animate-spin" /> : <Send size={12} />}
                   <span>{isSubmitting ? 'Sending Lead...' : 'Send Message'}</span>
@@ -235,8 +234,7 @@ export const Contact: React.FC = () => {
               <div key={idx} className="border-b border-brand-stone/10">
                 <button
                   onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
-                  className="w-full py-5 flex justify-between items-center text-left font-serif text-lg text-brand-white hover:text-brand-bronze transition-colors cursor-none"
-                  data-cursor="SELECT"
+                  className="w-full py-5 flex justify-between items-center text-left font-serif text-lg text-brand-white hover:text-brand-bronze transition-colors"
                 >
                   <span>{faq.q}</span>
                   {activeFaq === idx ? <Minus size={14} className="text-brand-bronze" /> : <Plus size={14} className="text-brand-bronze" />}
@@ -274,8 +272,7 @@ export const Contact: React.FC = () => {
               href="https://www.google.com/maps/place/REALTY+CHAMBER+(BHAWANA+ENTERPRISES)/@26.8474367,75.8129617,17z"
               target="_blank"
               rel="noreferrer"
-              className="bg-brand-white text-brand-dark hover:bg-brand-bronze hover:text-brand-white px-8 py-3 rounded-full text-xs tracking-widest uppercase font-bold transition-colors duration-300 shadow-lg cursor-none"
-              data-cursor="MAP"
+              className="bg-brand-white text-brand-dark hover:bg-brand-bronze hover:text-brand-white px-8 py-3 rounded-full text-xs tracking-widest uppercase font-bold transition-colors duration-300 shadow-lg"
             >
               OPEN IN GOOGLE MAPS →
             </a>
@@ -308,8 +305,7 @@ export const Contact: React.FC = () => {
               href="https://wa.me/917599912345?text=Welcome%20to%20Bhawana%20Enterprises.%20Your%20trusted%20partner%20for%20premium%20%26%20private%20real%20estate%20deals.%0A%0A*Residential%20%26%20Commercial%20Properties*%0A*Agricultural%2C%20Industrial%20%26%20Land%20Deals*%0A*Farmhouses%20%26%20Off-Market%20Opportunities*%0A*Joint%20Ventures%20%26%20Investment%20Deals*%0A%0AConfidential.%20Professional.%20Result-Oriented.%0A%0APlease%20share%20your%20requirement%3A%0AProperty%20type%2C%20location%2C%20budget%2C%20purpose."
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-3 bg-brand-white text-brand-dark hover:bg-brand-bronze hover:text-brand-white px-8 py-4 rounded-full text-xs tracking-widest uppercase font-extrabold transition-colors duration-300 shadow-2xl cursor-none"
-              data-cursor="CHAT"
+              className="inline-flex items-center gap-3 bg-brand-white text-brand-dark hover:bg-brand-bronze hover:text-brand-white px-8 py-4 rounded-full text-xs tracking-widest uppercase font-extrabold transition-colors duration-300 shadow-2xl"
             >
               CHAT ON WHATSAPP →
             </a>

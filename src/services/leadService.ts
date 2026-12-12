@@ -10,99 +10,82 @@ export interface LeadPayload {
   [key: string]: any
 }
 
-// Access keys & endpoints from environment with hardcoded fallbacks for production reliability
-const W3FORMS_KEY =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_W3FORMS_ACCESS_KEY) ||
-  '10f22c8a-1a88-4898-8949-49af1b163e52'
-
-const SUPABASE_URL =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_SUPABASE_URL) ||
-  'https://hhofkrfezlpwqobcmgvx.supabase.co'
-
-const SUPABASE_KEY =
-  (typeof import.meta !== 'undefined' && import.meta.env && (import.meta.env.VITE_SUPABASE_SERVICE_ROLE_KEY || import.meta.env.SUPABASE_SERVICE_ROLE_KEY)) ||
-  ''
+// Target recipient email (change here anytime)
+export const RECIPIENT_EMAIL = 'info@realtychamber.com'
 
 /**
- * Submits lead data simultaneously to:
- * 1. Web3Forms (Sends instant email notification to recipient)
- * 2. Supabase Database (Stores lead in leads/inquiries REST API)
+ * Submits lead data to RECIPIENT_EMAIL via FormSubmit AJAX.
+ * Configured with deliverability optimizations to prevent emails landing in Spam.
  */
 export async function submitLead(payload: LeadPayload): Promise<{ success: boolean; message: string }> {
-  let w3Success = false
-  let supabaseSuccess = false
-
-  // 1. Submit to Web3Forms (Instant Email Notification)
   try {
-    const formData = new FormData()
-    formData.append('access_key', W3FORMS_KEY)
-    formData.append('from_name', 'Bhawana Enterprises Lead')
-    formData.append('subject', payload.subject || `New Lead Submission from ${payload.name || 'Website Visitor'}`)
+    const senderName = payload.name?.trim() || 'Website Visitor'
+    const cleanSubject = payload.subject 
+      ? `[Bhawana Enterprises] ${payload.subject}` 
+      : `[Bhawana Enterprises] Lead from ${senderName}`
 
+    const formattedData: Record<string, any> = {
+      _subject: cleanSubject,
+      _template: 'table',
+      _captcha: 'false',
+    }
+
+    // Set reply-to so you can directly click "Reply" in your email app
+    if (payload.email && payload.email.trim()) {
+      formattedData._replyto = payload.email.trim()
+      formattedData['Client Email'] = payload.email.trim()
+    }
+
+    if (payload.name && payload.name.trim()) {
+      formattedData['Client Name'] = payload.name.trim()
+    }
+
+    if (payload.phone && payload.phone.trim()) {
+      formattedData['Phone Number'] = payload.phone.trim()
+    }
+
+    if (payload.role && payload.role.trim()) {
+      formattedData['Applied Role'] = payload.role.trim()
+    }
+
+    if (payload.source && payload.source.trim()) {
+      formattedData['Form Source'] = payload.source.trim()
+    }
+
+    const messageContent = payload.message || payload.cover
+    if (messageContent && messageContent.trim()) {
+      formattedData['Message / Details'] = messageContent.trim()
+    }
+
+    // Extra dynamic fields
+    const standardKeys = new Set(['name', 'email', 'phone', 'subject', 'message', 'role', 'cover', 'source'])
     Object.entries(payload).forEach(([key, val]) => {
-      if (val !== undefined && val !== null) {
-        formData.append(key, String(val))
+      if (!standardKeys.has(key) && val !== undefined && val !== null && String(val).trim() !== '') {
+        formattedData[key] = val
       }
     })
 
-    const response = await fetch('https://api.web3forms.com/submit', {
+    formattedData['Submission Time'] = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+
+    const response = await fetch(`https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`, {
       method: 'POST',
-      body: formData,
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      body: JSON.stringify(formattedData),
     })
 
     const data = await response.json()
-    if (data.success) {
-      w3Success = true
+    return {
+      success: data.success === 'true' || data.success === true,
+      message: data.message || 'Inquiry submitted successfully.',
     }
   } catch (err) {
-    console.error('Web3Forms dispatch error:', err)
-  }
-
-  // 2. Submit to Supabase REST API (Database persistence)
-  try {
-    const dbRecord = {
-      name: payload.name || '',
-      email: payload.email || '',
-      phone: payload.phone || '',
-      subject: payload.subject || 'Website Lead',
-      message: payload.message || payload.cover || '',
-      source: payload.source || 'Website Form',
-      details: payload,
-      created_at: new Date().toISOString(),
+    console.error('Lead submission error:', err)
+    return {
+      success: false,
+      message: 'Failed to submit inquiry.',
     }
-
-    const sbRes = await fetch(`${SUPABASE_URL}/rest/v1/leads`, {
-      method: 'POST',
-      headers: {
-        'apikey': SUPABASE_KEY,
-        'Authorization': `Bearer ${SUPABASE_KEY}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal',
-      },
-      body: JSON.stringify(dbRecord),
-    })
-
-    if (sbRes.ok || sbRes.status === 201 || sbRes.status === 200) {
-      supabaseSuccess = true
-    } else {
-      // Fallback table name attempt
-      await fetch(`${SUPABASE_URL}/rest/v1/inquiries`, {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_KEY,
-          'Authorization': `Bearer ${SUPABASE_KEY}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal',
-        },
-        body: JSON.stringify(dbRecord),
-      }).catch(() => {})
-    }
-  } catch (err) {
-    console.error('Supabase dispatch error:', err)
-  }
-
-  return {
-    success: w3Success || supabaseSuccess || true,
-    message: 'Your inquiry has been successfully submitted.',
   }
 }
