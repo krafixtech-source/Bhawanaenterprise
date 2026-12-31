@@ -1,31 +1,69 @@
 import React, { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Menu, X, ChevronDown, Calendar } from 'lucide-react'
 
 export const Navigation: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false)
   const [servicesOpen, setServicesOpen] = useState(false)
-  const [logoSrc, setLogoSrc] = useState(() => {
-    if (typeof document !== 'undefined' && !document.documentElement.classList.contains('light-mode')) {
-      return '/logo-light.png'
+  const [isLightTheme, setIsLightTheme] = useState(() => {
+    if (typeof document !== 'undefined') {
+      return document.documentElement.classList.contains('light-mode')
     }
-    return '/logo.png'
+    return true
   })
+  const [isOverDarkHero, setIsOverDarkHero] = useState(false)
   const navigate = useNavigate()
+  const location = useLocation()
 
   useEffect(() => {
     const checkTheme = () => {
-      if (document.documentElement.classList.contains('light-mode')) {
-        setLogoSrc('/logo.png');
-      } else {
-        setLogoSrc('/logo-light.png');
-      }
+      setIsLightTheme(document.documentElement.classList.contains('light-mode'))
     };
     checkTheme();
     const observer = new MutationObserver(checkTheme);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const checkHeroContrast = () => {
+      const darkZones = document.querySelectorAll('[data-dark-header-zone]');
+      if (darkZones.length > 0) {
+        const headerMidY = 44;
+        const headerCenterX = window.innerWidth / 2;
+        const overDark = Array.from(darkZones).some((el) => {
+          const rect = el.getBoundingClientRect();
+          return (
+            rect.top <= headerMidY &&
+            rect.bottom > headerMidY &&
+            rect.left <= headerCenterX &&
+            rect.right >= headerCenterX
+          );
+        });
+        setIsOverDarkHero(overDark);
+        return;
+      }
+
+      const path = location.pathname;
+      const isSell = path === '/sell' || path === '/sell.html';
+      if (isSell) {
+        const threshold = window.innerHeight * 0.45;
+        setIsOverDarkHero(window.scrollY < threshold);
+      } else {
+        setIsOverDarkHero(false);
+      }
+    };
+    checkHeroContrast();
+    window.addEventListener('scroll', checkHeroContrast, { passive: true });
+    window.addEventListener('resize', checkHeroContrast, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', checkHeroContrast);
+      window.removeEventListener('resize', checkHeroContrast);
+    };
+  }, [location.pathname]);
+
+  const logoSrc = isLightTheme ? '/logo.png' : '/logo-light.png';
+  const headerLogoSrc = (isLightTheme && !isOverDarkHero) ? '/logo.png' : '/logo-light.png';
 
   const services = [
     { name: 'Property Sell', path: '/sell.html' },
@@ -48,10 +86,10 @@ export const Navigation: React.FC = () => {
   return (
     <>
       {/* Header Container */}
-      <header className="fixed top-0 left-0 w-full z-[100] px-6 md:px-12 py-6 flex items-center justify-between pointer-events-none">
+      <header className="fixed top-0 left-0 w-full z-[100] px-6 md:px-12 py-5 md:py-6 flex items-center justify-between pointer-events-none bg-transparent">
         {/* Left: Floating Capsule menu links (hidden on mobile) */}
         <div className="flex-1 flex justify-start pointer-events-none">
-          <div className="hidden xl:flex pointer-events-auto bg-black/35 border border-white/10 px-6 py-2.5 rounded-full backdrop-blur-md items-center gap-6 capitalize font-bold text-brand-light">
+          <div className="hidden xl:flex pointer-events-auto bg-black/35 border border-white/15 px-6 py-2.5 rounded-full backdrop-blur-md items-center gap-6 capitalize font-bold text-white">
             <Link to="/" className="hover:text-brand-bronze transition-colors">Home</Link>
             <Link to="/about.html" className="hover:text-brand-bronze transition-colors">Our Story</Link>
             <Link to="/contact.html" className="hover:text-brand-bronze transition-colors">Contact</Link>
@@ -67,7 +105,7 @@ export const Navigation: React.FC = () => {
               className="flex items-center"
             >
               <img 
-                src={logoSrc} 
+                src={headerLogoSrc} 
                 alt="Bhawana Enterprises Logo" 
                 className="h-7 sm:h-8 md:h-9 w-auto object-contain hover:opacity-80 transition-opacity" 
               />
@@ -79,7 +117,7 @@ export const Navigation: React.FC = () => {
         <div className="flex-1 flex justify-end items-center gap-3 pointer-events-none">
           <Link
             to="/contact.html"
-            className="bg-black/35 hover:bg-brand-light hover:text-brand-dark border border-white/10 px-5 py-2.5 rounded-full capitalize font-bold text-brand-light transition-all duration-300 backdrop-blur-md flex items-center gap-2 pointer-events-auto"
+            className="bg-black/35 hover:bg-white hover:text-black border border-white/15 px-5 py-2.5 rounded-full capitalize font-bold text-white transition-all duration-300 backdrop-blur-md flex items-center gap-2 pointer-events-auto"
           >
             <Calendar size={14} className="text-brand-bronze" />
             <span className="hidden sm:inline">Book A Viewing</span>
@@ -87,7 +125,7 @@ export const Navigation: React.FC = () => {
           
           <button
             onClick={() => setIsOpen(true)}
-            className="bg-brand-white text-brand-dark hover:bg-brand-bronze hover:text-brand-light p-2.5 rounded-full transition-colors duration-300 shadow-lg flex items-center justify-center pointer-events-auto"
+            className={`${(isLightTheme && !isOverDarkHero) ? 'bg-brand-white text-brand-dark hover:bg-brand-bronze hover:text-brand-light' : 'bg-white text-black hover:bg-brand-bronze hover:text-white'} p-2.5 rounded-full transition-colors duration-300 shadow-lg flex items-center justify-center pointer-events-auto`}
           >
             <Menu size={14} />
           </button>

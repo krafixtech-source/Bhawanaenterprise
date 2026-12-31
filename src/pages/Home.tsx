@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Moon, Sun, Key, MapPin, Home as HomeIcon } from 'lucide-react'
+import { ArrowRight, Key, MapPin, Home as HomeIcon } from 'lucide-react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { FloorPlan } from '../components/FloorPlan'
@@ -19,20 +19,15 @@ export const Home: React.FC = () => {
   })
   
   useEffect(() => {
-    const isLight = document.documentElement.classList.contains('light-mode');
-    setDarkMode(!isLight);
+    const syncTheme = () => {
+      const isLight = document.documentElement.classList.contains('light-mode');
+      setDarkMode(!isLight);
+    };
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
   }, []);
-
-  const handleThemeToggle = (isDark: boolean) => {
-    setDarkMode(isDark);
-    if (isDark) {
-      document.documentElement.classList.remove('light-mode');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.add('light-mode');
-      localStorage.setItem('theme', 'light');
-    }
-  };
 
 
   const [currentHouseIndex, setCurrentHouseIndex] = useState(0)
@@ -78,18 +73,11 @@ export const Home: React.FC = () => {
 
   // DOM node refs for direct GPU-accelerated translation
   const heroBgRef = useRef<HTMLDivElement>(null)
-  const heroFgRef = useRef<HTMLDivElement>(null)
-  const heroTitleRef = useRef<HTMLDivElement>(null)
-  const heroUiRef = useRef<HTMLDivElement>(null)
 
   // Section Refs for GSAP ScrollTriggers
   const heroContainerRef = useRef<HTMLDivElement>(null)
   const heroImageContainerRef = useRef<HTMLDivElement>(null)
-  const heroOverlayRef = useRef<HTMLDivElement>(null)
   const splitPanelRef = useRef<HTMLDivElement>(null)
-  const sectionTransitionRef = useRef<HTMLDivElement>(null)
-  const transitionImgRef = useRef<HTMLImageElement>(null)
-  const transitionProgressRef = useRef<HTMLDivElement>(null)
   const investmentSectionRef = useRef<HTMLDivElement>(null)
   const investmentImgRef = useRef<HTMLImageElement>(null)
 
@@ -103,16 +91,7 @@ export const Home: React.FC = () => {
       heroMouse.current.y = ny
 
       if (heroBgRef.current) {
-        heroBgRef.current.style.transform = `translate3d(${nx * 2}px, ${ny * 2}px, 0) scale(1.02)`
-      }
-      if (heroFgRef.current) {
-        heroFgRef.current.style.transform = `translate3d(${nx * 4}px, ${ny * 4}px, 0) scale(1.02)`
-      }
-      if (heroTitleRef.current) {
-        heroTitleRef.current.style.transform = `translate3d(${nx * 8}px, ${ny * 8}px, 0)`
-      }
-      if (heroUiRef.current) {
-        heroUiRef.current.style.transform = `translate3d(${nx * 10}px, ${ny * 10}px, 0)`
+        heroBgRef.current.style.transform = `translate3d(${nx * 2}px, ${ny * 2}px, 0) scale(1.01)`
       }
     }
 
@@ -135,10 +114,10 @@ export const Home: React.FC = () => {
             anticipatePin: 1,
           }
         })
-        .to(heroOverlayRef.current, { opacity: 0, y: -40, duration: 0.5 })
         .to(heroImageContainerRef.current, {
-          scale: 1.12,
+          scale: 1.04,
           borderRadius: '0px',
+          top: 0,
           width: '100vw',
           height: '100vh',
           duration: 1,
@@ -149,20 +128,6 @@ export const Home: React.FC = () => {
           duration: 0.8,
         }, 0)
       }
-
-      // Section 03 Cinematic Transition Viewport Zoom
-      gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionTransitionRef.current,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: true,
-        }
-      })
-      .fromTo(transitionImgRef.current, { scale: 1.0 }, { scale: 1.15, ease: 'none' })
-      .fromTo(transitionProgressRef.current, { width: '0%' }, { width: '100%', ease: 'none' }, 0)
-
-
 
       // Section 14 Investment land parcels zoom
       gsap.timeline({
@@ -255,188 +220,115 @@ export const Home: React.FC = () => {
       {/* SECTION 01 — CINEMATIC HERO */}
       <div 
         ref={heroContainerRef} 
-        className="relative w-full min-h-screen lg:h-screen lg:overflow-hidden bg-brand-dark"
+        className="relative w-full lg:h-screen lg:overflow-hidden bg-[#25282d]"
       >
-        {/* Cinematic Image Container (Visible in the top viewport section on desktop) */}
+        {/* Clean New Year 2027 Banner Hero (transparent header floats over the top) */}
         <div 
           ref={heroImageContainerRef}
-          className="relative lg:absolute top-0 left-0 w-full h-[65vh] lg:h-[calc(100vh-260px)] overflow-hidden z-10 transition-all duration-[1200ms] ease-out"
+          data-dark-header-zone="true"
+          className="relative lg:absolute top-0 left-0 w-full pt-[72px] pb-2 lg:pt-[56px] lg:pb-2 lg:h-[calc(100vh-160px)] bg-[#25282d] overflow-hidden z-10 transition-all duration-[1200ms] ease-out"
         >
-          {/* Layer 1: Background Images (z-10) */}
           <div 
             ref={heroBgRef}
-            className="absolute w-full h-full overflow-hidden transition-all duration-[1200ms] ease-out z-10 will-change-transform"
+            className="w-full aspect-[2000/982] lg:aspect-auto lg:h-full flex items-center justify-center will-change-transform"
           >
-            <div 
-              className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 scale-[1.03]"
-              style={{ 
-                backgroundImage: `url('/hero-day.png')`,
-                opacity: darkMode ? 0 : 1,
-              }}
+            <img
+              src="/hero-new-year.jpg"
+              alt="Happy New Year 2027 - Bhawana Enterprises"
+              className="w-full h-full object-contain select-none"
             />
-            <div 
-              className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 scale-[1.03]"
-              style={{ 
-                backgroundImage: `url('/hero-night.png')`,
-                opacity: darkMode ? 1 : 0,
-              }}
-            />
-            <div className="absolute inset-0 bg-brand-dark/30 pointer-events-none transition-opacity duration-1000" />
-          </div>
-
-          {/* Layer 2: Giant Display Typography (z-20) */}
-          <div 
-            ref={heroTitleRef} 
-            className="absolute top-[12vh] w-full flex justify-center pointer-events-none select-none z-20 will-change-transform"
-          >
-            <h1 className="hero-display-title text-brand-white text-center font-bold text-[8.5vw] md:text-[8.5vw] leading-none capitalize tracking-normal select-none opacity-95">
-              Your Home Awaits
-            </h1>
-          </div>
-
-          {/* Layer 3: Foreground Overlap Building Mask (z-30) - Clipped to perfectly match the flat roofline silhouette of the Jaipur villa */}
-          <div 
-            ref={heroFgRef}
-            className="absolute w-full h-full overflow-hidden transition-all duration-[1200ms] ease-out z-30 pointer-events-none will-change-transform"
-            style={{ clipPath: 'polygon(0% 46%, 100% 46%, 100% 100%, 0% 100%)' }}
-          >
-            <div 
-              className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 scale-[1.03]"
-              style={{ 
-                backgroundImage: `url('/hero-day.png')`,
-                opacity: darkMode ? 0 : 1,
-              }}
-            />
-            <div 
-              className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 scale-[1.03]"
-              style={{ 
-                backgroundImage: `url('/hero-night.png')`,
-                opacity: darkMode ? 1 : 0,
-              }}
-            />
-            <div className="absolute inset-0 bg-brand-dark/30 pointer-events-none transition-opacity duration-1000" />
-          </div>
-
-          {/* Layer 4: Hero Description and Day/Night Switcher overlays (z-40) */}
-          <div 
-            ref={heroOverlayRef}
-            className="absolute inset-0 z-40 flex flex-col justify-end p-6 md:p-12 pb-20 lg:pb-24 pointer-events-none"
-          >
-            <div className="w-full flex justify-between items-end">
-              {/* Description Text (bottom-left) */}
-              <div className="max-w-xl text-left pointer-events-auto">
-                <p className="text-brand-white font-sans text-xs md:text-sm leading-relaxed tracking-wide drop-shadow-md">
-                  A vision that transcends property and space, where unmatched craftsmanship inspires elegance and innovation to enrich lives.
-                </p>
-              </div>
-              
-              {/* SECTION 02 — DAY / NIGHT EXPERIENTIAL SWITCH (bottom-right) */}
-              <div className="pointer-events-auto flex items-center bg-black/45 border border-white/10 p-1.5 rounded-full backdrop-blur-md gap-1">
-                <button
-                  onClick={() => handleThemeToggle(true)}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${darkMode ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
-                  title="Night Mode"
-                >
-                  <Moon size={14} />
-                </button>
-                <button
-                  onClick={() => handleThemeToggle(false)}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${!darkMode ? 'bg-white text-black' : 'text-white hover:bg-white/10'}`}
-                  title="Day Mode"
-                >
-                  <Sun size={14} />
-                </button>
-              </div>
-            </div>
           </div>
         </div>
 
-        {/* Split Bottom Panel (visible inside the first screen at the bottom) */}
+        {/* Split Bottom Panel (reduced height) */}
         <div
           ref={splitPanelRef}
-          className={`relative lg:absolute bottom-0 left-0 w-full min-h-[35vh] lg:h-[260px] z-20 border-t ${darkMode ? 'border-white/5 bg-[#101110]' : 'border-brand-stone/10 bg-brand-dark'} flex flex-col justify-end transition-colors duration-1000`}
+          className={`relative lg:absolute bottom-0 left-0 w-full lg:h-[160px] z-20 border-t ${darkMode ? 'border-white/5 bg-[#101110]' : 'border-brand-stone/10 bg-brand-dark'} flex flex-col justify-center transition-colors duration-1000`}
         >
           <div className="w-full grid grid-cols-1 lg:grid-cols-12 relative h-auto lg:h-full">
             {/* Left blueprint panel */}
-            <div className={`lg:col-span-5 p-4 sm:p-6 flex flex-col justify-center h-auto lg:h-full transition-colors duration-1000 ${darkMode ? 'bg-[#f5f5f7]' : 'bg-black'}`}>
-              <div className="h-[140px] flex items-center justify-center bg-transparent p-2">
+            <div
+              data-dark-header-zone={!darkMode ? 'true' : undefined}
+              className={`lg:col-span-5 px-4 py-2 sm:px-6 sm:py-2.5 flex flex-col justify-center h-auto lg:h-full transition-colors duration-1000 ${darkMode ? 'bg-[#f5f5f7]' : 'bg-black'}`}
+            >
+              <div className="h-[100px] sm:h-[116px] lg:h-[132px] flex items-center justify-center bg-transparent">
                 <FloorPlan darkMode={!darkMode} variant={houses[currentHouseIndex].floorPlanVariant} />
               </div>
             </div>
 
             {/* Right statistics matrix */}
-            <div className={`lg:col-span-7 p-4 sm:p-6 md:p-8 flex flex-col justify-between h-auto lg:h-full transition-colors duration-1000 ${darkMode ? 'bg-[#101110] text-brand-light' : 'bg-[#f5f5f7] text-brand-dark'}`}>
+            <div className={`lg:col-span-7 px-4 py-3 sm:px-6 sm:py-3.5 md:px-8 lg:py-3.5 flex flex-col justify-between h-auto lg:h-full transition-colors duration-1000 ${darkMode ? 'bg-[#101110] text-brand-light' : 'bg-[#f5f5f7] text-brand-dark'}`}>
               {/* Stats matrix columns */}
               <div className="grid grid-cols-3 gap-2 sm:gap-4 md:gap-6">
                 <div className="text-left">
-                  <span className={`flex items-center gap-1 text-[9px] md:text-[11px] uppercase tracking-[1.5px] font-bold mb-1 ${darkMode ? 'text-brand-stone' : 'text-brand-stone'}`}>
-                    <Key size={10} className={darkMode ? 'text-brand-stone' : 'text-brand-stone'} />
+                  <span className="flex items-center gap-1 text-[9px] md:text-[10px] uppercase tracking-[1.5px] font-bold mb-0.5 text-brand-stone">
+                    <Key size={10} className="text-brand-stone" />
                     Completion:
                   </span>
-                  <span className={`font-display text-2xl md:text-3xl lg:text-4xl tracking-wide font-extrabold uppercase block ${darkMode ? 'text-white' : 'text-black'}`}>
+                  <span className={`font-display text-xl sm:text-2xl lg:text-3xl leading-none tracking-wide font-extrabold uppercase block ${darkMode ? 'text-white' : 'text-black'}`}>
                     {houses[currentHouseIndex].completion}
                   </span>
                 </div>
                 
                 <div className="text-left">
-                  <span className={`flex items-center gap-1 text-[9px] md:text-[11px] uppercase tracking-[1.5px] font-bold mb-1 ${darkMode ? 'text-brand-stone' : 'text-brand-stone'}`}>
-                    <MapPin size={10} className={darkMode ? 'text-brand-stone' : 'text-brand-stone'} />
+                  <span className="flex items-center gap-1 text-[9px] md:text-[10px] uppercase tracking-[1.5px] font-bold mb-0.5 text-brand-stone">
+                    <MapPin size={10} className="text-brand-stone" />
                     Plot Size:
                   </span>
-                  <span className={`font-display text-2xl md:text-3xl lg:text-4xl tracking-wide font-extrabold uppercase block ${darkMode ? 'text-white' : 'text-black'}`}>
+                  <span className={`font-display text-xl sm:text-2xl lg:text-3xl leading-none tracking-wide font-extrabold uppercase block ${darkMode ? 'text-white' : 'text-black'}`}>
                     {houses[currentHouseIndex].plotSize}
                   </span>
                 </div>
 
                 <div className="text-left">
-                  <span className={`flex items-center gap-1 text-[9px] md:text-[11px] uppercase tracking-[1.5px] font-bold mb-1 ${darkMode ? 'text-brand-stone' : 'text-brand-stone'}`}>
-                    <HomeIcon size={10} className={darkMode ? 'text-brand-stone' : 'text-brand-stone'} />
+                  <span className="flex items-center gap-1 text-[9px] md:text-[10px] uppercase tracking-[1.5px] font-bold mb-0.5 text-brand-stone">
+                    <HomeIcon size={10} className="text-brand-stone" />
                     House Area:
                   </span>
-                  <span className={`font-display text-2xl md:text-3xl lg:text-4xl tracking-wide font-extrabold uppercase block ${darkMode ? 'text-white' : 'text-black'}`}>
+                  <span className={`font-display text-xl sm:text-2xl lg:text-3xl leading-none tracking-wide font-extrabold uppercase block ${darkMode ? 'text-white' : 'text-black'}`}>
                     {houses[currentHouseIndex].houseArea}
                   </span>
                 </div>
               </div>
 
               {/* Controls and circular thumbnails */}
-              <div className={`flex justify-between items-end border-t pt-4 mt-6 ${darkMode ? 'border-white/10' : 'border-black/10'}`}>
-                {/* Arrows (Big circles, with Next button highlighted in blue) */}
-                <div className="flex gap-3 items-center">
+              <div className={`flex justify-between items-center border-t pt-2.5 mt-3 lg:mt-2 ${darkMode ? 'border-white/10' : 'border-black/10'}`}>
+                {/* Arrows (compact circles, with Next button highlighted in blue) */}
+                <div className="flex gap-2.5 items-center">
                   <button 
                     onClick={handlePrevHouse}
-                    className={`w-12 h-12 rounded-full border flex items-center justify-center transition-all text-sm ${darkMode ? 'border-white/10 text-white hover:bg-white hover:text-black hover:border-white' : 'border-black/10 text-black hover:bg-black hover:text-[#F1EEE7] hover:border-black'}`}
+                    className={`w-9 h-9 lg:w-10 lg:h-10 rounded-full border flex items-center justify-center transition-all text-sm ${darkMode ? 'border-white/10 text-white hover:bg-white hover:text-black hover:border-white' : 'border-black/10 text-black hover:bg-black hover:text-[#F1EEE7] hover:border-black'}`}
                     title="Previous House Type"
                   >
                     ‹
                   </button>
                   <button 
                     onClick={handleNextHouse}
-                    className={`w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all text-sm font-bold ${darkMode ? 'border-[#0a84ff] text-[#0a84ff] hover:bg-[#0a84ff] hover:text-[#F1EEE7]' : 'border-[#0066cc] text-[#0066cc] hover:bg-[#0066cc] hover:text-[#F1EEE7]'}`}
+                    className={`w-9 h-9 lg:w-10 lg:h-10 rounded-full border-2 flex items-center justify-center transition-all text-sm font-bold ${darkMode ? 'border-[#0a84ff] text-[#0a84ff] hover:bg-[#0a84ff] hover:text-[#F1EEE7]' : 'border-[#0066cc] text-[#0066cc] hover:bg-[#0066cc] hover:text-[#F1EEE7]'}`}
                     title="Next House Type"
                   >
                     ›
                   </button>
                 </div>
 
-                {/* Thumbnail preview (Big circles) */}
-                <div className="flex items-center gap-4 text-right">
+                {/* Thumbnail preview */}
+                <div className="flex items-center gap-3 text-right">
                   <div>
                     <span className={`block text-[10px] uppercase tracking-[1.5px] font-bold ${darkMode ? 'text-white' : 'text-black'}`}>{houses[currentHouseIndex].name}</span>
-                    <span className={`text-[9px] uppercase tracking-widest font-mono mt-0.5 block ${darkMode ? 'text-brand-stone' : 'text-brand-stone'}`}>— {houses[currentHouseIndex].line}</span>
+                    <span className="text-[9px] uppercase tracking-widest font-mono mt-0.5 block text-brand-stone">— {houses[currentHouseIndex].line}</span>
                   </div>
                   
-                  {/* Overlapping circular images - big size */}
-                  <div className="flex -space-x-4">
+                  {/* Overlapping circular images */}
+                  <div className="flex -space-x-3">
                     <div 
-                      className={`w-12 h-12 rounded-full border-2 bg-cover bg-center shadow-md ${darkMode ? 'border-[#101110]' : 'border-[#f5f5f7]'}`}
+                      className={`w-9 h-9 lg:w-10 lg:h-10 rounded-full border-2 bg-cover bg-center shadow-md ${darkMode ? 'border-[#101110]' : 'border-[#f5f5f7]'}`}
                       style={{ 
                         backgroundImage: `url(${darkMode ? "'/hero-night.png'" : "'/hero-day.png'"})`,
                         filter: 'brightness(0.4) saturate(0.8)'
                       }}
                     />
                     <div 
-                      className={`w-12 h-12 rounded-full border-2 bg-cover bg-center shadow-md ${darkMode ? 'border-[#101110]' : 'border-[#f5f5f7]'}`}
+                      className={`w-9 h-9 lg:w-10 lg:h-10 rounded-full border-2 bg-cover bg-center shadow-md ${darkMode ? 'border-[#101110]' : 'border-[#f5f5f7]'}`}
                       style={{ backgroundImage: `url(${darkMode ? "'/hero-night.png'" : "'/hero-day.png'"})` }}
                     />
                   </div>
